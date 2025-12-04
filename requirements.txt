@@ -1,0 +1,12 @@
+torch
+torchvision
+torchaudio
+librosa
+numpy
+pandas
+matplotlib
+tqdm
+scikit-learn
+soundfile
+flask
+flask-cors

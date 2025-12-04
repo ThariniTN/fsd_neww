@@ -1,0 +1,33 @@
+# virtual environments
+venv/
+.venv/
+
+# python cache
+__pycache__/
+*.pyc
+
+# datasets and results
+LA_1/
+exp_result/
+*.flac
+*.wav
+
+# model weights
+*.pth
+*.pt
+*.ckpt
+*.bin
+*.tar
+
+# notebooks and temporary files
+*.ipynb_checkpoints/
+*.log
+*.tmp
+
+# system / editor files
+.DS_Store
+Thumbs.db
+
+aasist_env/
+venv/
+.env/

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Cascade Verification - AASIST + ASV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes pulse-animate {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        .slide-in { animation: slideIn 0.5s ease-out; }
+        .pulse { animation: pulse-animate 2s infinite; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .gradient-text { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .step-active { color: #667eea; }
+        .result-card { border-left: 4px solid #667eea; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 to-slate-800 min-h-screen">
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl">
+            <!-- Header -->
+            <div class="text-center mb-8 fade-in">
+                <h1 class="text-4xl font-bold text-white mb-2">🎵 Audio Cascade Verification</h1>
+                <p class="text-slate-300">AASIST Spoof Detection → ASV Speaker Verification</p>
+            </div>
+
+            <!-- Main Card -->
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden fade-in">
+                <!-- Header -->
+                <div class="gradient-bg p-6 text-white">
+                    <h2 class="text-2xl font-bold mb-1">Verification Pipeline</h2>
+                    <p class="text-purple-100">Select audio file and enrollment speaker</p>
+                </div>
+
+                <!-- Content -->
+                <div class="p-8">
+                    <!-- Selection Section -->
+                    <div class="space-y-6 mb-8">
+                        <!-- Audio File Selection -->
+                        <div class="fade-in">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                <span class="flex items-center">
+                                    <span class="w-6 h-6 rounded-full gradient-bg text-white flex items-center justify-center text-xs font-bold mr-2">1</span>
+                                    Select Audio File
+                                </span>
+                            </label>
+                            <div class="relative">
+                                <select id="audioSelect" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition-colors bg-white text-gray-700 font-medium">
+                                    <option value="">Loading audio files...</option>
+                                </select>
+                                <svg class="absolute right-3 top-3.5 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Enrollment Selection -->
+                        <div class="fade-in" style="animation-delay: 0.1s">
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                <span class="flex items-center">
+                                    <span class="w-6 h-6 rounded-full gradient-bg text-white flex items-center justify-center text-xs font-bold mr-2">2</span>
+                                    Select Enrollment Speaker
+                                </span>
+                            </label>
+                            <div class="relative">
+                                <select id="embeddingSelect" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-purple-500 focus:outline-none transition-colors bg-white text-gray-700 font-medium">
+                                    <option value="">Loading embeddings...</option>
+                                </select>
+                                <svg class="absolute right-3 top-3.5 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Run Cascade Button -->
+                    <button onclick="runCascadeVerification()" id="cascadeBtn" class="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold rounded-lg hover:shadow-lg transform hover:scale-105 transition-all duration-200">
+                        <span class="flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            Run Cascade Verification
+                        </span>
+                    </button>
+
+                    <!-- Loading State -->
+                    <div id="loading" class="hidden mt-8">
+                        <div class="space-y-4">
+                            <!-- AASIST Step -->
+                            <div class="flex items-center p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                                <div class="mr-4">
+                                    <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center pulse">
+                                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-blue-900">AASIST Analysis</h3>
+                                    <p class="text-sm text-blue-700" id="aasistStatus">Detecting spoofed audio...</p>
+                                </div>
+                            </div>
+
+                            <!-- ASV Step -->
+                            <div class="flex items-center p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
+                                <div class="mr-4">
+                                    <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center" id="asvIndicator">
+                                        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-purple-900">ASV Verification</h3>
+                                    <p class="text-sm text-purple-700" id="asvStatus">Waiting for genuine audio...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Container -->
+                    <div id="results" class="hidden mt-8 space-y-6">
+                        <!-- AASIST Results -->
+                        <div class="result-card bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-lg">
+                            <div class="flex items-center mb-4">
+                                <div id="aasistIcon" class="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white mr-4">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-800">AASIST Analysis</h3>
+                                    <p class="text-sm text-gray-600">Spoof Detection</p>
+                                </div>
+                            </div>
+                            <div id="aasistResults" class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700 font-medium">Prediction:</span>
+                                    <span id="aasistPrediction" class="font-bold text-lg"></span>
+                                </div>
+                                <div class="bg-white rounded p-3">
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span>Genuine Score:</span>
+                                        <span id="genuineScore" class="font-semibold"></span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div id="genuineBar" class="bg-green-500 h-2 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded p-3">
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span>Spoof Score:</span>
+                                        <span id="spoofScore" class="font-semibold"></span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div id="spoofBar" class="bg-red-500 h-2 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ASV Results (only if genuine) -->
+                        <div id="asvContainer" class="hidden result-card bg-gradient-to-r from-purple-50 to-purple-100 p-6 rounded-lg">
+                            <div class="flex items-center mb-4">
+                                <div id="asvIcon" class="w-12 h-12 rounded-full bg-purple-500 flex items-center justify-center text-white mr-4">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-800">ASV Verification</h3>
+                                    <p class="text-sm text-gray-600" id="enrollmentName"></p>
+                                </div>
+                            </div>
+                            <div id="asvResults" class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700 font-medium">Decision:</span>
+                                    <span id="asvDecision" class="font-bold text-lg"></span>
+                                </div>
+                                <div class="bg-white rounded p-3">
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span>Similarity Score:</span>
+                                        <span id="similarityScore" class="font-semibold"></span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div id="similarityBar" class="bg-purple-500 h-2 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="text-xs text-gray-600 bg-white rounded p-2">
+                                    <span>Threshold: 0.70 | Raw Score: <span id="rawScore"></span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Final Decision -->
+                        <div id="decisionContainer" class="hidden p-6 rounded-lg border-2">
+                            <div class="flex items-center">
+                                <div id="decisionIcon" class="w-12 h-12 rounded-full flex items-center justify-center text-white mr-4">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold" id="decisionText"></h3>
+                                    <p class="text-sm" id="decisionReason"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-8 flex gap-3">
+                        <button onclick="resetAll()" class="flex-1 px-4 py-2 border-2 border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors">
+                            Reset
+                        </button>
+                        <button onclick="downloadResults()" id="downloadBtn" class="flex-1 px-4 py-2 bg-gray-800 text-white font-medium rounded-lg hover:bg-gray-900 transition-colors hidden">
+                            Download Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Footer -->
+            <div class="mt-8 text-center text-slate-400 text-sm">
+                <p>AASIST-L Spoofing Detection | ECAPA-VoxCeleb Speaker Verification</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script_cascade.js"></script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Spoofing Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50 font-sans">
+    <div class="min-h-screen flex flex-col">
+        <!-- Enhanced Header with Gradient -->
+        <header class="header-gradient shadow-lg border-b border-white border-opacity-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="logo-container">
+                                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <h1 class="text-2xl font-bold text-white tracking-tight">Audio Spoofing Detection</h1>
+                            <p class="text-sm text-blue-100 mt-0.5">AI-powered authenticity analysis with AASIST-L</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="status-badge">
+                            <span class="status-dot"></span>
+                            <span class="text-xs font-semibold">System Online</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Enhanced File Selection Card -->
+            <div class="card-modern mb-8">
+                <div class="card-header">
+                    <div class="flex items-center">
+                        <div class="icon-badge bg-blue-100">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <h2 class="text-lg font-semibold text-gray-900">Select Audio File</h2>
+                            <p class="text-sm text-gray-500 mt-0.5">Choose an audio file from the available samples to analyze</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-6">
+                        <div>
+                            <label for="audioSelect" class="block text-sm font-semibold text-gray-700 mb-2">
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-1.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                                    </svg>
+                                    Audio File
+                                </span>
+                            </label>
+                            <select id="audioSelect" class="select-modern">
+                                <option value="">Select an audio file...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="flex justify-end">
+                            <button onclick="analyzeSelectedAudio()" class="btn-primary">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                Analyze Audio
+                                <svg class="w-4 h-4 ml-2 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Loading State with Steps -->
+            <div id="loading" class="hidden bg-white rounded-lg shadow-lg border border-gray-200 mb-8 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-500 to-purple-600 px-6 py-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="relative">
+                                <div class="w-12 h-12 rounded-full bg-white bg-opacity-20 backdrop-blur-sm flex items-center justify-center">
+                                    <div class="loading-spinner"></div>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="text-xl font-bold text-white">Analyzing Audio</h3>
+                                <p class="text-sm text-blue-100">AI-powered deep learning analysis in progress</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div id="loadingPercentage" class="text-3xl font-bold text-white">0%</div>
+                            <div class="text-xs text-blue-100">Complete</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <!-- Progress Bar -->
+                    <div class="mb-6">
+                        <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                            <div id="progressBar" class="h-3 rounded-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 progress-bar-animated" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Analysis Steps -->
+                    <div class="space-y-4">
+                        <!-- Step 1 -->
+                        <div id="step1" class="analysis-step opacity-50">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <div class="step-icon">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="ml-4 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-sm font-semibold text-gray-900">Loading Audio File</h4>
+                                        <span class="step-status text-xs font-medium">Waiting...</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-1">Preparing audio data for analysis</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2 -->
+                        <div id="step2" class="analysis-step opacity-50">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <div class="step-icon">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="ml-4 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-sm font-semibold text-gray-900">Preprocessing Audio</h4>
+                                        <span class="step-status text-xs font-medium">Waiting...</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-1">Extracting features and normalizing data</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3 -->
+                        <div id="step3" class="analysis-step opacity-50">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <div class="step-icon">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="ml-4 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-sm font-semibold text-gray-900">AI Model Inference</h4>
+                                        <span class="step-status text-xs font-medium">Waiting...</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-1">Running AASIST-L deep learning model</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 4 -->
+                        <div id="step4" class="analysis-step opacity-50">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <div class="step-icon">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="ml-4 flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-sm font-semibold text-gray-900">Generating Results</h4>
+                                        <span class="step-status text-xs font-medium">Waiting...</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-1">Computing confidence scores and predictions</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Processing Info -->
+                    <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                        <div class="flex items-start">
+                            <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <div class="ml-3">
+                                <p class="text-sm text-blue-900 font-medium">Advanced AI Analysis</p>
+                                <p class="text-xs text-blue-700 mt-1">Using state-of-the-art deep learning models to detect audio manipulation and spoofing attempts with high accuracy.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Card -->
+            <div id="result" class="hidden bg-white rounded-lg shadow-sm border border-gray-200">
+                <div class="px-6 py-5 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Analysis Results</h3>
+                    <p class="mt-1 text-sm text-gray-500">AI model prediction and confidence scores</p>
+                </div>
+                <div class="p-6">
+                    <div id="result-box" class="space-y-6">
+                        <!-- File Information -->
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <svg class="w-5 h-5 text-blue-600 mt-0.5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <div class="flex-1">
+                                    <h4 class="text-sm font-medium text-blue-900">Analyzed File</h4>
+                                    <p id="analyzed-filename" class="text-sm text-blue-700 mt-1 font-mono"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prediction -->
+                        <div class="text-center p-6 bg-gray-50 rounded-lg border border-gray-200">
+                            <div class="flex items-center justify-center mb-4">
+                                <div id="prediction-icon" class="w-12 h-12 rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <h4 class="text-sm font-medium text-gray-500 mb-2">PREDICTION</h4>
+                            <span id="prediction" class="text-2xl font-bold text-gray-900"></span>
+                            <div id="confidence-badge" class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"></div>
+                        </div>
+
+                        <!-- Confidence Scores -->
+                        <div class="space-y-6">
+                            <h4 class="text-sm font-medium text-gray-900 uppercase tracking-wide">Confidence Scores</h4>
+                            
+                            <!-- Genuine Score -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm font-medium text-gray-700">Genuine</span>
+                                    <span id="genuineScore" class="text-sm font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div id="genuineScoreBar" class="bg-green-500 h-2 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Spoof Score -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm font-medium text-gray-700">Spoofed</span>
+                                    <span id="spoofScore" class="text-sm font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div id="spoofScoreBar" class="bg-red-500 h-2 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Technical Details Section -->
+                        <div class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+                            <h4 class="text-sm font-semibold text-gray-900 mb-4 uppercase tracking-wide flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                                Technical Details
+                            </h4>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <!-- Raw Model Scores -->
+                                <div class="bg-white rounded-lg p-3 border border-gray-200">
+                                    <div class="text-xs text-gray-500 mb-1">Raw Genuine Score</div>
+                                    <div id="rawGenuineScore" class="text-lg font-mono font-semibold text-green-700">0.0000</div>
+                                </div>
+                                
+                                <div class="bg-white rounded-lg p-3 border border-gray-200">
+                                    <div class="text-xs text-gray-500 mb-1">Raw Spoofed Score</div>
+                                    <div id="rawSpoofScore" class="text-lg font-mono font-semibold text-red-700">0.0000</div>
+                                </div>
+                                
+                                <!-- Score Margin -->
+                                <div class="bg-white rounded-lg p-3 border border-gray-200">
+                                    <div class="text-xs text-gray-500 mb-1">Score Margin</div>
+                                    <div id="scoreMargin" class="text-lg font-mono font-semibold text-blue-700">0.0000</div>
+                                </div>
+                                
+                                <!-- Classification Label -->
+                                <div class="bg-white rounded-lg p-3 border border-gray-200">
+                                    <div class="text-xs text-gray-500 mb-1">Classification Label</div>
+                                    <div id="labelValue" class="text-lg font-mono font-semibold text-gray-900">0</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Analysis Metadata -->
+                            <div class="mt-4 pt-3 border-t border-gray-200">
+                                <div class="flex items-center justify-between text-xs text-gray-500">
+                                    <div class="flex items-center">
+                                        <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        <span>Analyzed: <span id="analysisTimestamp" class="font-medium text-gray-700">-</span></span>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                                        </svg>
+                                        <span>Model: <span class="font-medium text-gray-700">AASIST-L</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ASV Verification Button (only visible for genuine audio) -->
+                        <div id="asv-button-container" class="hidden pt-4 border-t border-gray-200">
+                            <button onclick="startASVVerification()" class="w-full inline-flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-md text-white bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-200 shadow-lg hover:shadow-xl">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                </svg>
+                                Proceed to ASV Verification
+                            </button>
+                            <p class="text-xs text-gray-500 mt-2 text-center">Verify speaker identity for this audio file</p>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex space-x-3 pt-4 border-t border-gray-200">
+                            <button onclick="analyzeSelectedAudio()" class="flex-1 inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                                Analyze Another
+                            </button>
+                            <button onclick="resetAnalysis()" class="flex-1 inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            <!-- ASV Verification Results Card -->
+            <div id="asvResult" class="hidden bg-white rounded-lg shadow-sm border border-gray-200 mb-8">
+                <div class="px-6 py-5 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Speaker Verification (ASV)</h3>
+                    <p class="mt-1 text-sm text-gray-500">Speaker identity verification using voice embeddings</p>
+                </div>
+                <div class="p-6">
+                    <div id="asv-result-box" class="space-y-6">
+                        <!-- ASV Loading State -->
+                        <div id="asv-loading" class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-6 text-white text-center">
+                            <div class="flex items-center justify-center mb-3">
+                                <div class="relative">
+                                    <div class="w-12 h-12 rounded-full bg-white bg-opacity-20 backdrop-blur-sm flex items-center justify-center">
+                                        <div class="loading-spinner"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <h4 class="text-lg font-bold">Verifying Speaker Identity</h4>
+                            <p class="text-sm text-blue-100 mt-2">Extracting and matching voice embeddings</p>
+                        </div>
+
+                        <!-- ASV Result Display -->
+                        <div id="asv-display" class="hidden space-y-6">
+                            <!-- Match Decision -->
+                            <div class="text-center p-6 bg-gray-50 rounded-lg border border-gray-200">
+                                <div class="flex items-center justify-center mb-4">
+                                    <div id="asv-decision-icon" class="w-12 h-12 rounded-full flex items-center justify-center">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <h4 class="text-sm font-medium text-gray-500 mb-2">VERIFICATION RESULT</h4>
+                                <span id="asv-decision" class="text-2xl font-bold text-gray-900"></span>
+                                <div id="asv-confidence-badge" class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"></div>
+                            </div>
+
+                            <!-- Similarity Score -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm font-medium text-gray-700">Similarity Score</span>
+                                    <span id="asv-score-value" class="text-sm font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                                    <div id="asv-score-bar" class="h-3 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-1000 ease-out" style="width: 0%"></div>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-2">Score Range: 0.0 (No Match) - 1.0 (Perfect Match)</p>
+                            </div>
+
+                            <!-- Verification Threshold Info -->
+                            <div class="bg-blue-50 rounded-lg border border-blue-200 p-4">
+                                <div class="flex items-start">
+                                    <svg class="w-5 h-5 text-blue-600 mt-0.5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <div>
+                                        <h4 class="text-sm font-medium text-blue-900">Verification Threshold</h4>
+                                        <p class="text-xs text-blue-700 mt-1">A score above 0.70 indicates the same speaker. Scores below indicate different speakers.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Technical Details -->
+                            <div class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+                                <h4 class="text-sm font-semibold text-gray-900 mb-4 uppercase tracking-wide flex items-center">
+                                    <svg class="w-4 h-4 mr-2 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                    </svg>
+                                    Technical Details
+                                </h4>
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <!-- Raw Score -->
+                                    <div class="bg-white rounded-lg p-3 border border-gray-200">
+                                        <div class="text-xs text-gray-500 mb-1">Raw Cosine Similarity</div>
+                                        <div id="asv-raw-score" class="text-lg font-mono font-semibold text-blue-700">0.0000</div>
+                                    </div>
+                                    
+                                    <!-- Normalized Score -->
+                                    <div class="bg-white rounded-lg p-3 border border-gray-200">
+                                        <div class="text-xs text-gray-500 mb-1">Normalized Score [0-1]</div>
+                                        <div id="asv-norm-score" class="text-lg font-mono font-semibold text-purple-700">0.0000</div>
+                                    </div>
+
+                                    <!-- Model Info -->
+                                    <div class="bg-white rounded-lg p-3 border border-gray-200">
+                                        <div class="text-xs text-gray-500 mb-1">Embedding Model</div>
+                                        <div class="text-lg font-mono font-semibold text-gray-900">ECAPA-VoxCeleb</div>
+                                    </div>
+                                    
+                                    <!-- Enrollment File -->
+                                    <div class="bg-white rounded-lg p-3 border border-gray-200">
+                                        <div class="text-xs text-gray-500 mb-1">Enrollment Reference</div>
+                                        <div id="asv-enroll-file" class="text-lg font-mono font-semibold text-gray-900">va.pt</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Verification Metadata -->
+                                <div class="mt-4 pt-3 border-t border-gray-200">
+                                    <div class="flex items-center justify-between text-xs text-gray-500">
+                                        <div class="flex items-center">
+                                            <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                            <span>Verified: <span id="asv-timestamp" class="font-medium text-gray-700">-</span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ASV Action Buttons -->
+                    <div class="flex space-x-3 pt-4 border-t border-gray-200">
+                        <button onclick="resetASVVerification()" class="flex-1 inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            Back to AASIST Results
+                        </button>
+                        <button onclick="resetAnalysis()" class="flex-1 inline-flex items-center justify-center px-4 py-2 border border-blue-300 text-sm font-medium rounded-md text-blue-700 bg-white hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                            Start New Analysis
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-white border-t border-gray-200 mt-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="flex justify-between items-center">
+                    <div class="text-sm text-gray-500">
+                        Powered by AASIST AI Model
+                    </div>
+                    <div class="text-sm text-gray-500">
+                        Advanced Audio Analysis System
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
